@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Independence Day Video Presentation</title>
+    <style>
+        /* --- Clean Apple Typography & Reset --- */
+        :root {
+            --saffron: #FF671F;
+            --white: #FFFFFF;
+            --green: #046A38;
+            --navy: #06038D;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+            
+            /* --- Indian Flag Gradient Background --- */
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+            background-attachment: fixed; /* Keeps the gradient smooth */
+            
+            color: #1D1D1F;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- Minimalist Header (Frosted Glass) --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 20px 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--navy);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #444;
+            font-weight: 500;
+        }
+
+        /* --- Video Presentation Board (Web View) --- */
+        .presentation-board {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16 / 9; /* Perfect Widescreen Ratio */
+            background-color: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            /* Subtle Tricolor Top Border */
+            border-top: 4px solid;
+            border-image: linear-gradient(to right, var(--saffron) 33%, var(--white) 33%, var(--white) 66%, var(--green) 66%) 1;
+        }
+
+        /* --- The Video Element --- */
+        video {
+            width: 100%;
+            height: 100%;
+            outline: none;
+            object-fit: contain; /* Guarantees the video fits without cutting */
+            display: block;
+        }
+
+        /* --- Custom Fullscreen Button --- */
+        /* Placed in the top right to not interfere with native video controls at the bottom */
+        .fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            transition: all 0.2s ease;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* --- FULLSCREEN NATIVE OVERRIDES --- */
+        /* Removes rounded corners and borders when in true fullscreen mode */
+        .presentation-board:fullscreen {
+            border-radius: 0;
+            border-top: none;
+            background-color: #000;
+        }
+        
+        .presentation-board:-webkit-full-screen {
+            border-radius: 0;
+            border-top: none;
+            background-color: #000;
+        }
+
+        /* Responsive adjustments for phones in portrait */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 25px;
+            }
+            header h1 { font-size: 1.8rem; }
+            .fullscreen-btn { width: 40px; height: 40px; top: 10px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Independence Day Special</h1>
+        <p>Watch the Journey of Freedom</p>
+    </header>
+
+    <!-- The Presentation Board containing the Video -->
+    <div class="presentation-board" id="presentation-board">
+        
+        <!-- Replace the 'src' below with your actual video file path or URL -->
+        <video id="main-video" controls poster="https://images.unsplash.com/photo-1599553535232-a0774a3818e6?q=80&w=1920&auto=format&fit=crop">
+            <!-- Sample Video URL - Replace with your own -->
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <!-- Custom Fullscreen Toggle -->
+        <button class="fullscreen-btn" id="fs-btn" aria-label="Fullscreen">
+            <svg id="fs-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+        </button>
+
+    </div>
+
+    <script>
+        // --- Fullscreen & Mobile Rotation Logic ---
+        const presentationBoard = document.getElementById('presentation-board');
+        const fsBtn = document.getElementById('fs-btn');
+        const fsIcon = document.getElementById('fs-icon');
+
+        fsBtn.addEventListener('click', async () => {
+            if (!document.fullscreenElement) {
+                try {
+                    // Enter Fullscreen specifically on the BOARD, hiding the rest of the page
+                    await presentationBoard.requestFullscreen();
+                    
+                    // Force mobile into landscape when entering fullscreen
+                    if (screen.orientation && screen.orientation.lock) {
+                        await screen.orientation.lock('landscape').catch(() => {}); 
+                    }
+                } catch (err) {
+                    console.log("Fullscreen blocked or not supported by this browser.");
+                }
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // Toggle Fullscreen Icon smoothly when state changes
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                // Change to "Exit Fullscreen" icon
+                fsIcon.innerHTML = `<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>`;
+            } else {
+                // Change back to "Enter Fullscreen" icon
+                fsIcon.innerHTML = `<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>`;
+                
+                // Unlock orientation when exiting fullscreen
+                if (screen.orientation && screen.orientation.unlock) {
+                    screen.orientation.unlock();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
